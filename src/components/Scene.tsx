@@ -4,27 +4,17 @@ import { Canvas, useFrame, useLoader } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import type { Rig } from '../rig'
+import type { Room } from '../rooms'
 
 /* ================================================================== */
 /* Photo room                                                          */
 /*                                                                     */
 /* The interior photo is projected onto a dense mesh shaped by a depth */
 /* map from Depth Anything V2, calibrated to metres against the stone  */
-/* walkway by scripts/make-depth.mjs. Seen from the                    */
+/* floor by scripts/make-depth.mjs (files listed in rooms.ts). From the */
 /* original camera position it reproduces the photo exactly; moving    */
 /* the camera gives real parallax.                                     */
 /* ================================================================== */
-
-const PHOTO_URL = `${import.meta.env.BASE_URL}images/interior.webp`
-/** Float32: [cols, rows, ...depth in metres], rows top to bottom. */
-const DEPTH_URL = `${import.meta.env.BASE_URL}images/interior-depth.bin`
-/**
- * The clean plate behind the photo (scripts/make-layers.mjs): near objects
- * painted out and pushed back to the depth of what is behind them. It shows
- * through where the photo surface tears at depth jumps.
- */
-const PLATE_URL = `${import.meta.env.BASE_URL}images/interior-plate.webp`
-const PLATE_DEPTH_URL = `${import.meta.env.BASE_URL}images/interior-plate-depth.bin`
 
 /**
  * Disparity ratio between neighbouring grid points above which the photo
@@ -114,17 +104,17 @@ function buildRoomGeometry(buffer: ArrayBuffer, tear: boolean, push = 1) {
   return geometry
 }
 
-function PhotoRoom() {
-  const texture = useTexture(PHOTO_URL, (t) => {
+function PhotoRoom({ room }: { room: Room }) {
+  const texture = useTexture(room.photo, (t) => {
     t.anisotropy = 8
   })
-  const depth = useLoader(THREE.FileLoader, DEPTH_URL, (loader) => {
+  const depth = useLoader(THREE.FileLoader, room.depth, (loader) => {
     loader.setResponseType('arraybuffer')
   }) as ArrayBuffer
-  const plateTexture = useTexture(PLATE_URL, (t) => {
+  const plateTexture = useTexture(room.plate, (t) => {
     t.anisotropy = 8
   })
-  const plateDepth = useLoader(THREE.FileLoader, PLATE_DEPTH_URL, (loader) => {
+  const plateDepth = useLoader(THREE.FileLoader, room.plateDepth, (loader) => {
     loader.setResponseType('arraybuffer')
   }) as ArrayBuffer
   const geometry = useMemo(() => buildRoomGeometry(depth, true), [depth])
@@ -156,36 +146,7 @@ function PhotoRoom() {
 /* Camera path, one keyframe per overlay chapter                       */
 /* ================================================================== */
 
-type Keyframe = {
-  pos: readonly [number, number, number]
-  target: readonly [number, number, number]
-  /**
-   * Narrows the field of view to push in further than the camera can move.
-   * Zooming never shows anything the photo lacks, so it doesn't streak like
-   * moving does; past about 1.8 the photo just gets soft.
-   */
-  zoom: number
-  /** Look-at x on narrow screens, when the default framing doesn't suit this chapter. */
-  mobileTargetX?: number
-}
-
-const KEYFRAMES: readonly Keyframe[] = [
-  // Hero: exactly the photographer's viewpoint
-  { pos: [0, 0, 0], target: [0, 0, -20], zoom: 1 },
-  // Bar: step in and swing left, so the stools slide past the counter
-  { pos: [-0.8, -0.15, -1.6], target: [-2.2, -0.4, -20], zoom: 1 },
-  // Menu: cross the walkway to the dining tables on the right
-  { pos: [0.55, -0.12, -1.9], target: [2.4, -0.7, -20], zoom: 1 },
-  // Terrace: walk down the middle towards the opening and the sculpture.
-  // Aimed right of the sphere so it sits in the left half, clear of the text panel.
-  { pos: [0.1, 0.05, -3.6], target: [2.6, 0.45, -20], zoom: 1.1, mobileTargetX: 2.4 },
-  // Reserve: arrive at the terrace, the sphere and the sea
-  { pos: [0.15, 0.05, -3.2], target: [0.8, 0.4, -20], zoom: 1.45 },
-]
-
 const MOBILE_BREAKPOINT = 768
-/** On narrow screens, turn slightly right so the sphere sculpture (right of centre) stays whole. */
-const MOBILE_LOOK_X = 2.2
 /** Share of the desktop camera travel used on narrow screens. */
 const MOBILE_TRAVEL = 0.55
 /** Zoom past the photo edges so camera moves never reveal its border. */
@@ -204,9 +165,11 @@ const TILT_DEGREES = 18
 /* Module-level scratch objects: never allocate inside useFrame. */
 const goalPos = new THREE.Vector3()
 const goalTarget = new THREE.Vector3()
-const curPos = new THREE.Vector3(...KEYFRAMES[0].pos)
-const curTarget = new THREE.Vector3(...KEYFRAMES[0].target)
-let curZoom = KEYFRAMES[0].zoom
+const curPos = new THREE.Vector3()
+const curTarget = new THREE.Vector3()
+let curZoom = 1
+/** Set once the camera has been placed at the room's first keyframe. */
+let placed = false
 
 const lerp = THREE.MathUtils.lerp
 const smootherstep = (x: number) => x * x * x * (x * (x * 6 - 15) + 10)
@@ -236,7 +199,17 @@ class Tilt {
 
 type OrientationPermission = { requestPermission?: () => Promise<'granted' | 'denied'> }
 
-function CameraRig({ rig, reducedMotion, tilt }: { rig: RefObject<Rig>; reducedMotion: boolean; tilt: Tilt }) {
+function CameraRig({
+  room,
+  rig,
+  reducedMotion,
+  tilt,
+}: {
+  room: Room
+  rig: RefObject<Rig>
+  reducedMotion: boolean
+  tilt: Tilt
+}) {
   const pointer = useRef({ x: 0, y: 0 })
   const look = useRef({ x: 0, y: 0 })
 
@@ -257,15 +230,22 @@ function CameraRig({ rig, reducedMotion, tilt }: { rig: RefObject<Rig>; reducedM
     const isMobile = w < MOBILE_BREAKPOINT
 
     const dt = Math.min(delta, 0.1)
-    const last = KEYFRAMES.length - 1
+    const keyframes = room.keyframes
+    const last = keyframes.length - 1
+    if (!placed) {
+      curPos.set(...keyframes[0].pos)
+      curTarget.set(...keyframes[0].target)
+      curZoom = keyframes[0].zoom
+      placed = true
+    }
 
     // Reduced motion: cut between keyframes instead of scrubbing.
     const raw = THREE.MathUtils.clamp(rig.current?.progress ?? 0, 0, last)
     const p = reducedMotion ? Math.round(raw) : raw
     const i = Math.min(Math.floor(p), last - 1)
     const f = smootherstep(p - i)
-    const a = KEYFRAMES[i]
-    const b = KEYFRAMES[i + 1]
+    const a = keyframes[i]
+    const b = keyframes[i + 1]
 
     goalPos.set(lerp(a.pos[0], b.pos[0], f), lerp(a.pos[1], b.pos[1], f), lerp(a.pos[2], b.pos[2], f))
     goalTarget.set(
@@ -281,8 +261,8 @@ function CameraRig({ rig, reducedMotion, tilt }: { rig: RefObject<Rig>; reducedM
       goalPos.multiplyScalar(MOBILE_TRAVEL)
       goalPos.x *= 0.3
       goalTarget.x = lerp(
-        a.mobileTargetX ?? a.target[0] * 0.3 + MOBILE_LOOK_X,
-        b.mobileTargetX ?? b.target[0] * 0.3 + MOBILE_LOOK_X,
+        a.mobileTargetX ?? a.target[0] * 0.3 + room.mobileLookX,
+        b.mobileTargetX ?? b.target[0] * 0.3 + room.mobileLookX,
         f,
       )
     }
@@ -388,7 +368,8 @@ class DustField {
     blending: THREE.AdditiveBlending,
   })
 
-  constructor() {
+  /** amount: share of the specks to draw, 0..1. */
+  constructor(amount: number) {
     const positions = new Float32Array(DUST_COUNT * 3)
     const seeds = new Float32Array(DUST_COUNT)
     // Fixed pseudo-random sequence so the layout is the same on every load.
@@ -408,6 +389,7 @@ class DustField {
     }
     this.geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
     this.geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1))
+    this.geometry.setDrawRange(0, Math.round(DUST_COUNT * THREE.MathUtils.clamp(amount, 0, 1)))
   }
 
   tick(delta: number, pixelRatio: number, moving: boolean) {
@@ -421,8 +403,8 @@ class DustField {
   }
 }
 
-function Dust({ reducedMotion }: { reducedMotion: boolean }) {
-  const [dust] = useState(() => new DustField())
+function Dust({ amount, reducedMotion }: { amount: number; reducedMotion: boolean }) {
+  const [dust] = useState(() => new DustField(amount))
   useEffect(() => () => dust.dispose(), [dust])
   useFrame((state, delta) => dust.tick(delta, state.gl.getPixelRatio(), !reducedMotion))
   return <points geometry={dust.geometry} material={dust.material} frustumCulled={false} />
@@ -433,13 +415,14 @@ function Dust({ reducedMotion }: { reducedMotion: boolean }) {
 /* ================================================================== */
 
 type SceneProps = {
+  room: Room
   rig: RefObject<Rig>
   reducedMotion: boolean
   /** False pauses rendering, e.g. while the walk-in is open on top. */
   active?: boolean
 }
 
-export default function Scene({ rig, reducedMotion, active = true }: SceneProps) {
+export default function Scene({ room, rig, reducedMotion, active = true }: SceneProps) {
   const [tilt] = useState(() => new Tilt())
   // iPhones only send tilt after the visitor allows it from a tap.
   const [askTilt, setAskTilt] = useState(
@@ -480,10 +463,10 @@ export default function Scene({ rig, reducedMotion, active = true }: SceneProps)
       >
         <color attach="background" args={['#12100d']} />
         <Suspense fallback={null}>
-          <PhotoRoom />
+          <PhotoRoom room={room} />
         </Suspense>
-        <Dust reducedMotion={reducedMotion} />
-        <CameraRig rig={rig} reducedMotion={reducedMotion} tilt={tilt} />
+        {room.dust > 0 && <Dust amount={room.dust} reducedMotion={reducedMotion} />}
+        <CameraRig room={room} rig={rig} reducedMotion={reducedMotion} tilt={tilt} />
       </Canvas>
       </div>
     </>

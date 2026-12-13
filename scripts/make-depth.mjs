@@ -27,7 +27,7 @@ const IMG_W = 1920
 const IMG_H = 1152
 const V0 = IMG_H / 2
 const F = 1294
-const EYE_HEIGHT = 1.5
+const EYE_HEIGHT = Number(process.env.EYE ?? 1.5)
 const COLS = 481 // grid vertices across (480 segments)
 const ROWS = 289 // grid vertices down (288 segments)
 const MIN_Z = 1.2
@@ -56,11 +56,14 @@ function sample(u, v) {
   return top * (1 - fy) + bot * fy
 }
 
-// Calibration samples: the open stone walkway between the sofas and on
-// out to the terrace, where the true distance follows from the eye height.
+// Calibration samples: a stretch of open floor, where the true distance
+// follows from the eye height. The default box is the restaurant's stone
+// walkway; for another photo pass CAL="u0,u1,v0,v1" (photo pixels) and
+// optionally EYE=<metres>.
+const [CU0, CU1, CV0, CV1] = (process.env.CAL ?? '830,1030,705,1148').split(',').map(Number)
 let samples = []
-for (let v = 705; v <= 1148; v += 3) {
-  for (let u = 830; u <= 1030; u += 5) {
+for (let v = CV0; v <= CV1; v += 3) {
+  for (let u = CU0; u <= CU1; u += 5) {
     samples.push({ x: sample(u, v), t: (v - V0) / (EYE_HEIGHT * F) }) // t = 1 / Z
   }
 }
