@@ -39,6 +39,7 @@ const WALK_SPEED = 1.6
 const RUN_SPEED = 3.0
 const LOOK_SPEED = 0.0032
 const MAX_PITCH = 1.2
+const KEY_TURN_SPEED = 1.4 // radians per second for the arrow keys
 const MOBILE_BREAKPOINT = 768
 
 /* ================================================================== */
@@ -316,10 +317,23 @@ function Player({
     const k = c.keys
     let fwd = 0
     let strafe = 0
-    if (k.has('w') || k.has('arrowup')) fwd += 1
-    if (k.has('s') || k.has('arrowdown')) fwd -= 1
-    if (k.has('a') || k.has('arrowleft')) strafe -= 1
-    if (k.has('d') || k.has('arrowright')) strafe += 1
+    if (k.has('w')) fwd += 1
+    if (k.has('s')) fwd -= 1
+    if (k.has('a')) strafe -= 1
+    if (k.has('d')) strafe += 1
+
+    // Arrow keys turn and tilt the view instead of walking.
+    const turnX = (k.has('arrowleft') ? 1 : 0) - (k.has('arrowright') ? 1 : 0)
+    const turnY = (k.has('arrowup') ? 1 : 0) - (k.has('arrowdown') ? 1 : 0)
+    if (turnX !== 0 || turnY !== 0) {
+      const rate = KEY_TURN_SPEED * (k.has('shift') ? 1.8 : 1) * dt
+      yaw.current += turnX * rate
+      pitch.current = THREE.MathUtils.clamp(pitch.current + turnY * rate * 0.7, -MAX_PITCH, MAX_PITCH)
+      arrival.current = null
+      yawGoal.current = null
+      pitchGoal.current = null
+      c.markMoved()
+    }
     fwd -= c.joyY
     strafe += c.joyX
     const manual = Math.abs(fwd) + Math.abs(strafe) > 0.05
@@ -744,7 +758,7 @@ export default function WalkIn({ source, config, reducedMotion, onExit, onReserv
           <p className="walk-hint">
             {touch
               ? 'Drag to look around · Use the pad to walk · Tap the floor to go there'
-              : 'Drag to look around · W A S D or arrow keys to walk · Click the floor to go there'}
+              : 'Drag or use the arrow keys to look around · W A S D to walk · Click the floor to go there'}
           </p>
         )}
 
