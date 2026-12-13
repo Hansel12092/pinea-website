@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Private sales notes, not part of the site
+outreach/
+docs/promotion-plan.md

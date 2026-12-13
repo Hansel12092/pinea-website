@@ -47,8 +47,8 @@ function ReservationForm() {
       <div className="form-done" role="status">
         <p className="form-done__title">Thank you, {sentTo}.</p>
         <p>
-          This is a sample site, so no booking was made. On a live site this is where the
-          confirmation would appear.
+          Pinea is a concept restaurant for a 3D web demo, so no booking was made. On your
+          site, this is where the real confirmation would appear.
         </p>
         <button type="button" className="btn btn--ghost" onClick={() => setSentTo(null)}>
           Start over
@@ -238,16 +238,23 @@ export default function Overlay({ onWalkIn }: { onWalkIn?: () => void }) {
                 <dd>Daily, 12 pm to 11 pm</dd>
               </div>
               <div>
-                <dt>Contact</dt>
+                <dt>Want this?</dt>
                 <dd>
-                  <a href="mailto:hello@pinea.example">hello@pinea.example</a>
+                  <a href="mailto:tanghansel@gmail.com?subject=3D%20website%20for%20my%20space">
+                    tanghansel@gmail.com
+                  </a>
                 </dd>
               </div>
             </dl>
           </div>
           <footer className="site-footer">
-            <span>© 2026 Pinea</span>
-            <span>Sample website, fictional restaurant</span>
+            <span>Pinea is a concept venue</span>
+            <span>
+              3D web demo by Hansel ·{' '}
+              <a href="mailto:tanghansel@gmail.com?subject=3D%20website%20for%20my%20space">
+                Get one for your space
+              </a>
+            </span>
           </footer>
         </section>
       </main>

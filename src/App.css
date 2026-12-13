@@ -600,6 +600,10 @@
   color: var(--faint);
 }
 
+.site-footer a {
+  color: var(--ember-hot);
+}
+
 /* ------------------------------------------------------------------ */
 /* Mobile: dish sits centred behind the text, panels get a backdrop    */
 /* ------------------------------------------------------------------ */
