@@ -62,8 +62,9 @@ export const PINEA_ROOM: Room = {
 /**
  * The concept listing: an open-plan living room photo by Max Vakhtbovych
  * (Pexels licence). A one-point view straight down the room, so the tour
- * walks forward along the middle without turning. The ottoman is about
- * 2.7 m out and the dining table 7.7 m, so the walk stops short of the ottoman.
+ * walks forward along the middle without turning, over the ottoman (2.7 m
+ * out) to the dining table (7.7 m). The camera passes above the ottoman, so
+ * it drops out of frame rather than tearing.
  */
 export const HOME_ROOM: Room = {
   photo: img('living.webp'),
@@ -73,12 +74,12 @@ export const HOME_ROOM: Room = {
   keyframes: [
     // Hero: the photographer's view down the room
     { pos: [0, 0, 0], target: [0, 0, -20], zoom: 1 },
-    // Living room: a step in, past the sofa
-    { pos: [0, -0.05, -0.7], target: [0, -0.1, -20], zoom: 1.05 },
-    // Details: further down the middle
-    { pos: [0, -0.05, -1.3], target: [0, -0.1, -20], zoom: 1.12 },
-    // Viewing: stop short of the ottoman, the dining table ahead
-    { pos: [0, 0, -1.8], target: [0, 0.1, -20], zoom: 1.2 },
+    // Living room: past the sofa and the ottoman
+    { pos: [0, -0.05, -1.4], target: [0, -0.1, -20], zoom: 1.05 },
+    // Details: in among the dining chairs
+    { pos: [0, -0.05, -2.8], target: [0, -0.1, -20], zoom: 1.1 },
+    // Viewing: at the dining table, facing the far cabinets
+    { pos: [0, 0, -4.2], target: [0, 0.1, -20], zoom: 1.15 },
   ],
   mobileLookX: 0,
   // A few specks in the window light, not a snowfall.
