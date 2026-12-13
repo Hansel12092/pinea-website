@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 
 const CONTACT = 'mailto:tanghansel@gmail.com?subject=3D%20listing%20page'
 const PHOTO_PAGE =
-  'https://commons.wikimedia.org/wiki/File:Modern_living_room_with_stylish_furniture_and_a_view_of_the_outdoors_in_a_cozy_apartment_setting.jpg'
+  'https://www.pexels.com/photo/stylish-interior-of-modern-apartment-with-open-plan-6580238/'
 
 const FACTS = [
   { value: '2', label: 'bedrooms' },
@@ -15,15 +15,15 @@ const FACTS = [
 const FEATURES = [
   {
     title: 'Light all day',
-    body: 'Floor-to-ceiling balcony doors at the end of the room, with blackout curtains for movie nights.',
+    body: 'Tall windows down one side and at the far end, with linen sheers and full-length curtains.',
   },
   {
-    title: 'Built-in media wall',
-    body: 'Oak panelling, floating shelves and a long low cabinet with room for everything.',
+    title: 'Built-in storage',
+    body: 'Whitewashed timber panelling and floor-to-ceiling cabinets either side of the dining nook.',
   },
   {
     title: 'Room to gather',
-    body: 'A deep sofa, a low coffee table and soft carpet underfoot, all included.',
+    body: 'A dining table for six, a deep sofa and oak floors running the full length of the room.',
   },
 ]
 
@@ -107,8 +107,8 @@ export default function HomeOverlay() {
               <em>before the viewing.</em>
             </h1>
             <p className="lede reveal">
-              A warm, light-filled home that opens onto its own balcony. Scroll to walk
-              through the living room, right from your phone.
+              A warm, open-plan home with light on two sides. Scroll to walk straight
+              down the room, right from your phone.
             </p>
             <div className="actions reveal">
               <a className="btn btn--primary" href="#viewing">
@@ -125,14 +125,14 @@ export default function HomeOverlay() {
           </a>
         </section>
 
-        {/* 1 · Living room: camera leans towards the sofa on the left */}
+        {/* 1 · Living room: a step in down the middle */}
         <section className="chapter align-right" id="living">
           <div className="panel">
             <p className="eyebrow reveal">01 · The living room</p>
             <h2 className="heading reveal">Made for slow evenings.</h2>
             <p className="body reveal">
-              A deep sofa faces the media wall, with the balcony light pouring in from the
-              end of the room.
+              One long room from the sofa to the dining table, with daylight pouring in
+              from the windows at the far end.
             </p>
             <dl className="stats reveal">
               {FACTS.map((f) => (
@@ -145,7 +145,7 @@ export default function HomeOverlay() {
           </div>
         </section>
 
-        {/* 2 · Details: camera swings right to the media wall */}
+        {/* 2 · Details: further down the middle */}
         <section className="chapter align-left" id="details">
           <div className="panel">
             <p className="eyebrow reveal">02 · The details</p>
@@ -161,7 +161,7 @@ export default function HomeOverlay() {
           </div>
         </section>
 
-        {/* 3 · Viewing: camera walks towards the balcony */}
+        {/* 3 · Viewing: arrive at the dining table */}
         <section className="chapter chapter--reserve align-left" id="viewing">
           <div className="panel">
             <p className="eyebrow reveal">03 · Viewings</p>
@@ -185,7 +185,7 @@ export default function HomeOverlay() {
             <span>
               Concept listing · Photo:{' '}
               <a href={PHOTO_PAGE} target="_blank" rel="noreferrer">
-                Shixart1985, CC BY 2.0
+                Max Vakhtbovych, Pexels
               </a>
             </span>
             <span>

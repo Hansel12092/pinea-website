@@ -60,8 +60,10 @@ export const PINEA_ROOM: Room = {
 }
 
 /**
- * The concept listing: a living room photo by Shixart1985 (CC BY 2.0, via
- * Wikimedia Commons). The room is only about 7 m deep, so moves are small.
+ * The concept listing: an open-plan living room photo by Max Vakhtbovych
+ * (Pexels licence). A one-point view straight down the room, so the tour
+ * walks forward along the middle without turning. The ottoman is about
+ * 2.7 m out and the dining table 7.7 m, so the walk stops short of the ottoman.
  */
 export const HOME_ROOM: Room = {
   photo: img('living.webp'),
@@ -69,17 +71,16 @@ export const HOME_ROOM: Room = {
   plate: img('living-plate.webp'),
   plateDepth: img('living-plate-depth.bin'),
   keyframes: [
-    // Hero: the photographer's view down the room to the balcony
+    // Hero: the photographer's view down the room
     { pos: [0, 0, 0], target: [0, 0, -20], zoom: 1 },
-    // Living room: lean left towards the sofa (text panel on the right)
-    { pos: [-0.25, -0.1, -0.8], target: [-2.6, -0.8, -20], zoom: 1.05 },
-    // Details: swing right to the media wall (text panel on the left)
-    { pos: [0.3, -0.05, -1.0], target: [2.8, -0.3, -20], zoom: 1.05 },
-    // Viewing: walk towards the balcony doors, aimed left so the doors sit
-    // in the right half, clear of the text panel
-    { pos: [0, 0.05, -1.4], target: [-2.4, 0.4, -20], zoom: 1.3, mobileTargetX: 0 },
+    // Living room: a step in, past the sofa
+    { pos: [0, -0.05, -0.7], target: [0, -0.1, -20], zoom: 1.05 },
+    // Details: further down the middle
+    { pos: [0, -0.05, -1.3], target: [0, -0.1, -20], zoom: 1.12 },
+    // Viewing: stop short of the ottoman, the dining table ahead
+    { pos: [0, 0, -1.8], target: [0, 0.1, -20], zoom: 1.2 },
   ],
   mobileLookX: 0,
-  // A small room: a few specks in the window light, not a snowfall.
+  // A few specks in the window light, not a snowfall.
   dust: 0.25,
 }
