@@ -1,9 +1,10 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useRef } from 'react'
 import Scene from './components/Scene'
 import Overlay from './components/Overlay'
 import { PINEA_ROOM } from './rooms'
+import { PINEA_WALK } from './walks'
 import { usePrefersReducedMotion, useScrollRig } from './useScrollRig'
-import { useWalkSource } from './walkSource'
+import { useWalkIn } from './useWalkIn'
 import './App.css'
 
 // The walk-in (and its splat renderer) is a large download: fetch it only when opened.
@@ -13,42 +14,23 @@ export default function App() {
   const root = useRef<HTMLDivElement>(null)
   const reducedMotion = usePrefersReducedMotion()
   const rig = useScrollRig(root, reducedMotion)
-
   // Walk-in mode: only offered when a 3D file of the room is in public/models.
-  // While open, lock page scroll and pause the photo scene underneath.
-  const walkSource = useWalkSource()
-  const [walking, setWalking] = useState(false)
-  const scrollY = useRef(0)
-
-  const enterWalk = useCallback(() => {
-    scrollY.current = window.scrollY
-    setWalking(true)
-  }, [])
-  const exitWalk = useCallback(() => setWalking(false), [])
-  const reserveFromWalk = useCallback(() => {
-    setWalking(false)
-    requestAnimationFrame(() => document.getElementById('reserve')?.scrollIntoView())
-  }, [])
-
-  useEffect(() => {
-    if (!walking) return
-    const html = document.documentElement
-    html.classList.add('is-walking')
-    const y = scrollY.current
-    return () => {
-      html.classList.remove('is-walking')
-      window.scrollTo(0, y)
-    }
-  }, [walking])
+  const walk = useWalkIn(PINEA_WALK.name, 'reserve')
 
   return (
     <div ref={root}>
-      <Scene room={PINEA_ROOM} rig={rig} reducedMotion={reducedMotion} active={!walking} />
+      <Scene room={PINEA_ROOM} rig={rig} reducedMotion={reducedMotion} active={!walk.walking} />
       <div className="vignette" aria-hidden="true" />
-      <Overlay onWalkIn={walkSource ? enterWalk : undefined} />
-      {walking && walkSource && (
+      <Overlay onWalkIn={walk.source ? walk.enter : undefined} />
+      {walk.walking && walk.source && (
         <Suspense fallback={<div className="walk" aria-busy="true" />}>
-          <WalkIn source={walkSource} reducedMotion={reducedMotion} onExit={exitWalk} onReserve={reserveFromWalk} />
+          <WalkIn
+            source={walk.source}
+            config={PINEA_WALK}
+            reducedMotion={reducedMotion}
+            onExit={walk.exit}
+            onReserve={walk.cta}
+          />
         </Suspense>
       )}
     </div>

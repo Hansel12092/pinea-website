@@ -5,37 +5,12 @@ import { Html, useGLTF, useProgress } from '@react-three/drei'
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark'
 import * as THREE from 'three'
 import type { WalkSource } from '../walkSource'
+import { EYE } from '../walks'
+import type { Bounds, Hotspot, SplatPlacement, Vec3, WalkConfig } from '../walks'
 
 /* ================================================================== */
 /* Configuration                                                       */
 /* ================================================================== */
-
-const EYE = 1.5
-
-/**
- * Photoreal splat (public/models/interior.spz or .ply). Tune these once the
- * real file is in: the goal is that the floor sits at y = 0, the photo's view
- * is straight ahead (-Z), and the stops below line up with the room.
- */
-const SPLAT_CONFIG = {
-  /**
-   * OpenCV-style files (y down, z forward; Marble used this) need a 180° turn
-   * about X. Y-up files (World Labs Atlas, most capture apps) do not.
-   */
-  flipYZ: true,
-  /** Same for interior-collider.glb, in case it uses a different convention. */
-  colliderFlipYZ: true,
-  /** Splats generated from one photo put that photo's camera at the origin: lift it to eye height. */
-  position: [0, EYE, 0] as [number, number, number],
-  rotationY: 0,
-  scale: 1,
-  /**
-   * Where visitors may walk (metres). A splat made from one photo looks real
-   * only near where the photo was taken, and without a collider nothing else
-   * stops people walking into furniture, so this keeps them on the walkway.
-   */
-  walkBounds: { minX: -0.8, maxX: 1.0, minZ: -15.5, maxZ: 0.6 } as Bounds | null,
-}
 
 /**
  * The designer's model (public/models/interior.glb). Adjust scale, position
@@ -57,63 +32,6 @@ const MODEL_CONFIG = {
  */
 const DRACO_DECODER_PATH = `${import.meta.env.BASE_URL}draco/`
 
-type Vec3 = readonly [number, number, number]
-type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number }
-
-type Hotspot = {
-  id: string
-  label: string
-  title: string
-  body: string
-  /** Where the marker floats. */
-  marker: Vec3
-  /** Where the visitor is walked to (x, z; y is ignored). */
-  stand: Vec3
-  /** What they turn to face on arrival. */
-  look: Vec3
-}
-
-/* Positions measured from the photo: its camera at (0, 1.5, 0) facing -Z, floor at y = 0. */
-const HOTSPOTS: readonly Hotspot[] = [
-  {
-    id: 'lounge',
-    label: 'Lounge',
-    title: 'The lounge',
-    body: 'Deep sofas and leather poufs under rattan lanterns. Walk-ins welcome for aperitivo from 5 pm.',
-    marker: [-1.7, 1.25, -4.4],
-    stand: [-0.15, EYE, -2.3],
-    look: [-1.8, 0.6, -4.4],
-  },
-  {
-    id: 'bar',
-    label: 'Bar',
-    title: 'The bar',
-    body: 'Twelve stools at the marble counter, fourteen house cocktails and 120 wines. Aperitivo hour starts at 6 pm.',
-    marker: [-2.1, 2.0, -7.3],
-    stand: [-0.35, EYE, -6.2],
-    look: [-2.3, 1.3, -7.3],
-  },
-  {
-    id: 'dining',
-    label: 'Dining room',
-    title: 'The dining room',
-    body: 'Walnut tables for up to ninety. Plates are made for sharing, starting with the whole sea bream for two.',
-    marker: [2.3, 1.55, -9.3],
-    stand: [0.25, EYE, -8.0],
-    look: [2.3, 0.9, -9.4],
-  },
-  {
-    id: 'terrace',
-    label: 'Terrace',
-    title: 'The terrace',
-    body: 'Stone pines, the sculpture and the sea. Book the sunset sitting for the best tables.',
-    marker: [1.0, 5.0, -19.6],
-    stand: [0.3, EYE, -15.2],
-    look: [1.0, 2.4, -19.6],
-  },
-]
-
-const START: Vec3 = [0, EYE, 0]
 const RADIUS = 0.32 // how close you can get to walls and furniture
 const STEP_HEIGHT = 0.4 // highest ledge you can walk up
 const RAY_HEIGHTS = [0.3, 1.1] // above the floor, to catch low tables and chair backs
@@ -205,18 +123,20 @@ function Player({
   room,
   roomVersion,
   bounds,
+  start,
   reducedMotion,
 }: {
   controls: Controls
   room: RefObject<THREE.Group | null>
   roomVersion: number
   bounds: Bounds | null
+  start: Vec3
   reducedMotion: boolean
 }) {
   const gl = useThree((s) => s.gl)
   const get = useThree((s) => s.get)
 
-  const pos = useRef(new THREE.Vector3(START[0], START[1], START[2]))
+  const pos = useRef(new THREE.Vector3(start[0], start[1], start[2]))
   const ground = useRef(0)
   const yaw = useRef(0)
   const pitch = useRef(-0.05)
@@ -573,10 +493,10 @@ function SplatWorld({
   return <group ref={holder} />
 }
 
-/** Places a splat (and its collider) per SPLAT_CONFIG. */
-function SplatFrame({ flip, children }: { flip: boolean; children: ReactNode }) {
+/** Places a splat (and its collider) per the page's SplatPlacement. */
+function SplatFrame({ place, flip, children }: { place: SplatPlacement; flip: boolean; children: ReactNode }) {
   return (
-    <group position={SPLAT_CONFIG.position} rotation-y={SPLAT_CONFIG.rotationY} scale={SPLAT_CONFIG.scale}>
+    <group position={place.position} rotation-y={place.rotationY} scale={place.scale}>
       <group rotation-x={flip ? Math.PI : 0}>{children}</group>
     </group>
   )
@@ -653,12 +573,13 @@ function ModelLoadingVeil() {
 
 type WalkInProps = {
   source: WalkSource
+  config: WalkConfig
   reducedMotion: boolean
   onExit: () => void
   onReserve: () => void
 }
 
-export default function WalkIn({ source, reducedMotion, onExit, onReserve }: WalkInProps) {
+export default function WalkIn({ source, config, reducedMotion, onExit, onReserve }: WalkInProps) {
   const [controls] = useState(() => new Controls())
   const room = useRef<THREE.Group>(null)
   const [roomVersion, setRoomVersion] = useState(0)
@@ -731,19 +652,19 @@ export default function WalkIn({ source, reducedMotion, onExit, onReserve }: Wal
   const background = isSplat ? '#12100d' : '#dfe7ea'
 
   return (
-    <div className="walk" role="dialog" aria-modal="true" aria-label="Walk through Pinea">
+    <div className="walk" role="dialog" aria-modal="true" aria-label={config.label}>
       <div className="walk-canvas">
         <Canvas
           dpr={[1, 2]}
           // Spark recommends no MSAA for splats: it costs time and doesn't help.
           gl={{ antialias: !isSplat }}
-          camera={{ fov: 62, near: 0.05, far: 400, position: [START[0], START[1], START[2]] }}
+          camera={{ fov: 62, near: 0.05, far: 400, position: [config.start[0], config.start[1], config.start[2]] }}
         >
           <color attach="background" args={[background]} />
 
           {isSplat ? (
             <>
-              <SplatFrame flip={SPLAT_CONFIG.flipYZ}>
+              <SplatFrame place={config.splat} flip={config.splat.flipYZ}>
                 <SplatWorld
                   url={source.url}
                   onReady={onSplatReady}
@@ -753,7 +674,7 @@ export default function WalkIn({ source, reducedMotion, onExit, onReserve }: Wal
               </SplatFrame>
               <group ref={room}>
                 {source.collider && (
-                  <SplatFrame flip={SPLAT_CONFIG.colliderFlipYZ}>
+                  <SplatFrame place={config.splat} flip={config.splat.colliderFlipYZ}>
                     <Suspense fallback={null}>
                       <GlbRoom url={source.collider} unlit={false} hidden onReady={onRoomReady} />
                     </Suspense>
@@ -782,7 +703,7 @@ export default function WalkIn({ source, reducedMotion, onExit, onReserve }: Wal
           )}
 
           {ready &&
-            HOTSPOTS.map((h) => (
+            config.hotspots.map((h) => (
               <Html key={h.id} position={h.marker as [number, number, number]} center zIndexRange={[30, 0]}>
                 <button
                   type="button"
@@ -799,7 +720,8 @@ export default function WalkIn({ source, reducedMotion, onExit, onReserve }: Wal
             controls={controls}
             room={room}
             roomVersion={roomVersion}
-            bounds={isSplat ? SPLAT_CONFIG.walkBounds : null}
+            bounds={isSplat ? config.splat.walkBounds : null}
+            start={config.start}
             reducedMotion={reducedMotion}
           />
         </Canvas>
@@ -807,10 +729,10 @@ export default function WalkIn({ source, reducedMotion, onExit, onReserve }: Wal
 
       <div className="walk-hud">
         <header className="walk-bar">
-          <span className="walk-brand">Pinea</span>
+          <span className="walk-brand">{config.brand}</span>
           <div className="walk-bar__actions">
             <button type="button" className="btn btn--primary btn--small" onClick={onReserve}>
-              Reserve a table
+              {config.cta}
             </button>
             <button ref={exitRef} type="button" className="btn btn--small" onClick={onExit}>
               Exit
@@ -833,7 +755,7 @@ export default function WalkIn({ source, reducedMotion, onExit, onReserve }: Wal
             <p>{active.body}</p>
             <div className="walk-card__actions">
               <button type="button" className="btn btn--primary btn--small" onClick={onReserve}>
-                Reserve a table
+                {config.cta}
               </button>
               <button type="button" className="btn btn--small" onClick={() => setActive(null)}>
                 Close
@@ -842,8 +764,9 @@ export default function WalkIn({ source, reducedMotion, onExit, onReserve }: Wal
           </aside>
         )}
 
+        {config.hotspots.length > 0 && (
         <nav className="walk-stops" aria-label="Go to">
-          {HOTSPOTS.map((h) => (
+          {config.hotspots.map((h) => (
             <button
               key={h.id}
               type="button"
@@ -854,6 +777,7 @@ export default function WalkIn({ source, reducedMotion, onExit, onReserve }: Wal
             </button>
           ))}
         </nav>
+        )}
 
         {touch && <Joystick controls={controls} />}
         {isSplat && !splatReady && !failed && <LoadingVeil progress={splatProgress} />}

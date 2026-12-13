@@ -80,7 +80,8 @@ function ViewingForm() {
   )
 }
 
-export default function HomeOverlay() {
+/** onWalkIn is only given when there is a 3D file to walk through; without it the walk-in buttons are hidden. */
+export default function HomeOverlay({ onWalkIn }: { onWalkIn?: () => void }) {
   return (
     <>
       <header className="nav">
@@ -90,6 +91,11 @@ export default function HomeOverlay() {
         <nav className="nav__links" aria-label="Sections">
           <a href="#living">Living room</a>
           <a href="#details">Details</a>
+          {onWalkIn && (
+            <button type="button" className="nav__walk" onClick={onWalkIn}>
+              Walk inside
+            </button>
+          )}
         </nav>
         <a className="btn btn--small" href="#viewing">
           Book a viewing
@@ -114,9 +120,15 @@ export default function HomeOverlay() {
               <a className="btn btn--primary" href="#viewing">
                 Book a viewing
               </a>
-              <a className="btn btn--ghost" href="#details">
-                See the details
-              </a>
+              {onWalkIn ? (
+                <button type="button" className="btn btn--ghost" onClick={onWalkIn}>
+                  Walk inside
+                </button>
+              ) : (
+                <a className="btn btn--ghost" href="#details">
+                  See the details
+                </a>
+              )}
             </div>
           </div>
           <a className="scroll-cue" href="#living" aria-label="Scroll to the living room">

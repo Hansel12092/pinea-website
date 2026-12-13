@@ -1,19 +1,23 @@
 import { useEffect, useState } from 'react'
 
 /**
- * What the walk-in can show, in order of preference. Drop one of these into
+ * What the walk-in can show, in order of preference, for a page whose files
+ * are named <name> (see WalkConfig.name). Drop one of these into
  * public/models/ and the "Walk inside" button appears; with none, it stays hidden.
  *
- *  - interior.spz / interior.ply: a photoreal Gaussian splat (World Labs Atlas,
+ *  - <name>.spz / <name>.ply: a photoreal Gaussian splat (World Labs Atlas,
  *    a phone or Matterport-style capture, or any tool that exports splats).
- *    interior-collider.glb, if present, gives it walls and floors.
- *  - interior.glb: the designer's 3D model.
+ *    <name>-collider.glb, if present, gives it walls and floors.
+ *  - <name>.glb: the designer's 3D model.
  */
-export const WALK_FILES = {
-  splats: [`${import.meta.env.BASE_URL}models/interior.spz`, `${import.meta.env.BASE_URL}models/interior.ply`],
-  collider: `${import.meta.env.BASE_URL}models/interior-collider.glb`,
-  model: `${import.meta.env.BASE_URL}models/interior.glb`,
-} as const
+export function walkFiles(name: string) {
+  const dir = `${import.meta.env.BASE_URL}models/`
+  return {
+    splats: [`${dir}${name}.spz`, `${dir}${name}.ply`],
+    collider: `${dir}${name}-collider.glb`,
+    model: `${dir}${name}.glb`,
+  }
+}
 
 export type WalkSource =
   | { kind: 'splat'; url: string; collider: string | null }
@@ -29,27 +33,28 @@ async function exists(url: string): Promise<boolean> {
   }
 }
 
-export async function detectWalkSource(): Promise<WalkSource | null> {
-  for (const url of WALK_FILES.splats) {
+export async function detectWalkSource(name: string): Promise<WalkSource | null> {
+  const files = walkFiles(name)
+  for (const url of files.splats) {
     if (await exists(url)) {
-      return { kind: 'splat', url, collider: (await exists(WALK_FILES.collider)) ? WALK_FILES.collider : null }
+      return { kind: 'splat', url, collider: (await exists(files.collider)) ? files.collider : null }
     }
   }
-  if (await exists(WALK_FILES.model)) return { kind: 'model', url: WALK_FILES.model }
+  if (await exists(files.model)) return { kind: 'model', url: files.model }
   return null
 }
 
 /** undefined while checking, null when there is nothing to walk through. */
-export function useWalkSource() {
+export function useWalkSource(name: string) {
   const [source, setSource] = useState<WalkSource | null | undefined>(undefined)
   useEffect(() => {
     let alive = true
-    detectWalkSource().then((s) => {
+    detectWalkSource(name).then((s) => {
       if (alive) setSource(s)
     })
     return () => {
       alive = false
     }
-  }, [])
+  }, [name])
   return source
 }
