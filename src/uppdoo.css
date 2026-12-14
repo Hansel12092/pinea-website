@@ -1,0 +1,80 @@
+/* Uppdoo pitch demo: the product page styles, recoloured black and pink-white. */
+
+:root {
+  --bg: #0c0b0b;
+  --ink: #f2ecec;
+  --muted: rgba(242, 236, 236, 0.68);
+  --faint: rgba(242, 236, 236, 0.44);
+  --line: rgba(227, 207, 212, 0.24);
+  --ember: #e3cfd4;
+  --ember-hot: #f1e3e6;
+  --brass: #c9b3b8;
+}
+
+::selection {
+  color: #0c0b0b;
+}
+
+.product-canvas {
+  background: radial-gradient(60% 55% at 62% 52%, #2a2224 0%, #141112 55%, #0c0b0b 100%);
+}
+
+.product-canvas.is-spinning {
+  background: radial-gradient(60% 60% at 50% 52%, #2a2224 0%, #141112 55%, #0c0b0b 100%);
+}
+
+.panel:not(.panel--bare) {
+  background: rgba(12, 11, 11, 0.6);
+}
+
+.nav__tag {
+  margin-left: 0.6rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  vertical-align: middle;
+}
+
+.swatch--text {
+  padding: 0.6rem 1.1rem;
+}
+
+.fine {
+  margin-top: 1.4rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--faint);
+}
+
+.spin-hud__colours {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+}
+
+@media (max-width: 767px) {
+  .panel:not(.panel--bare) {
+    background: rgba(12, 11, 11, 0.8);
+  }
+
+  .product-canvas {
+    background: radial-gradient(80% 50% at 50% 40%, #2a2224 0%, #141112 55%, #0c0b0b 100%);
+  }
+
+  .nav__tag {
+    display: none;
+  }
+
+  .spin-hud__colours .swatch span {
+    display: none;
+  }
+
+  .spin-hud__colours .swatch--text span {
+    display: inline;
+  }
+}
