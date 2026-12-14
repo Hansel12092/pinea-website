@@ -1,32 +1,5 @@
 /* Studio: the business site. Builds on App.css, product.css and the
-   helper classes in uppdoo.css, recoloured back to black and gold. */
-
-:root {
-  --bg: #0a0908;
-  --ink: #f4eee2;
-  --muted: rgba(244, 238, 226, 0.66);
-  --faint: rgba(244, 238, 226, 0.42);
-  --line: rgba(212, 175, 90, 0.22);
-  --ember: #d4af5a;
-  --ember-hot: #e8c878;
-  --brass: #c9a96a;
-}
-
-::selection {
-  color: #0a0908;
-}
-
-.product-canvas {
-  background: radial-gradient(60% 55% at 62% 52%, #2a2116 0%, #13100c 55%, #0a0908 100%);
-}
-
-.product-canvas.is-spinning {
-  background: radial-gradient(60% 60% at 50% 52%, #2a2116 0%, #13100c 55%, #0a0908 100%);
-}
-
-.panel:not(.panel--bare) {
-  background: rgba(14, 11, 8, 0.6);
-}
+   black-and-gold palette in uppdoo.css. */
 
 .studio-panel {
   width: min(36rem, 100%);

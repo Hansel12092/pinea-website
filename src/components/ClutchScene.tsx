@@ -246,7 +246,7 @@ export default function ClutchScene({ rig, reducedMotion, leather, carry, spinni
           <Lightformer form="rect" intensity={1.5} position={[-4, 1, 2]} rotation-y={Math.PI / 2} scale={[4, 2, 1]} />
           <Lightformer form="rect" intensity={1.2} position={[4, 1.5, -1]} rotation-y={-Math.PI / 2} scale={[4, 2, 1]} />
           <Lightformer form="rect" intensity={0.9} position={[0, 1, 4]} scale={[4, 2, 1]} />
-          <Lightformer form="ring" intensity={0.7} color="#e3cfd4" position={[0, 1, -4]} scale={2} />
+          <Lightformer form="ring" intensity={0.7} color="#d4af5a" position={[0, 1, -4]} scale={2} />
         </Environment>
         <Clutch leather={leather} carry={carry} reducedMotion={reducedMotion} />
         <ContactShadows key={carry} position={[0, 0, 0]} opacity={0.6} scale={0.8} blur={2.2} far={0.25} resolution={512} frames={1} />
