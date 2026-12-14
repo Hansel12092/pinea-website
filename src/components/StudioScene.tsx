@@ -106,7 +106,7 @@ export default function StudioScene({ item, look, closeUp, reducedMotion, spinni
           <Lightformer form="rect" intensity={1.5} position={[-4, 1, 2]} rotation-y={Math.PI / 2} scale={[4, 2, 1]} />
           <Lightformer form="rect" intensity={1.2} position={[4, 1.5, -1]} rotation-y={-Math.PI / 2} scale={[4, 2, 1]} />
           <Lightformer form="rect" intensity={0.9} position={[0, 1, 4]} scale={[4, 2, 1]} />
-          <Lightformer form="ring" intensity={0.7} color="#e3cfd4" position={[0, 1, -4]} scale={2} />
+          <Lightformer form="ring" intensity={0.7} color="#d4af5a" position={[0, 1, -4]} scale={2} />
         </Environment>
         {/* Keyed by item so each product starts facing the same way. */}
         <Turntable key={item.id} reducedMotion={reducedMotion} paused={closeUp || spinning}>
