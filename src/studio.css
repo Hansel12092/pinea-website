@@ -324,3 +324,10 @@
     font-size: 0.7rem;
   }
 }
+
+/* The hero stats need the room the scroll hint would take on smaller screens. */
+@media (max-width: 1024px) {
+  #top .scroll-cue {
+    display: none;
+  }
+}
