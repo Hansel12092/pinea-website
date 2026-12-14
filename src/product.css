@@ -1,0 +1,246 @@
+/* Product page: a cooler, sportier take on the shared styles in App.css. */
+
+:root {
+  --bg: #0c0d0f;
+  --ink: #eef1f4;
+  --muted: rgba(238, 241, 244, 0.66);
+  --faint: rgba(238, 241, 244, 0.42);
+  --line: rgba(238, 241, 244, 0.14);
+  --ember: #c8f25a;
+  --ember-hot: #d9ff7a;
+  --brass: #b9c6d2;
+  --serif: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+}
+
+::selection {
+  color: #0c0d0f;
+}
+
+/* A soft studio backdrop behind the transparent canvas. */
+.product-canvas {
+  background:
+    radial-gradient(60% 55% at 62% 52%, #2a2e35 0%, #15171b 55%, #0c0d0f 100%);
+}
+
+.product-canvas.is-spinning {
+  z-index: 10;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  background: radial-gradient(60% 60% at 50% 52%, #2a2e35 0%, #15171b 55%, #0c0d0f 100%);
+}
+
+.product-canvas.is-spinning:active {
+  cursor: grabbing;
+}
+
+.display,
+.heading,
+.nav__brand,
+.walk-brand {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.display {
+  font-size: clamp(3rem, 5.6vw, 5.4rem);
+}
+
+.display em,
+.heading em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--ember);
+}
+
+.heading {
+  font-size: clamp(2.1rem, 3.6vw, 3.3rem);
+  line-height: 1.02;
+}
+
+.panel:not(.panel--bare) {
+  background: rgba(12, 13, 15, 0.58);
+}
+
+.btn--primary,
+.btn--primary.btn--small,
+.btn--primary:hover,
+.btn--primary.btn--small:hover {
+  color: #0c0d0f;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Colourway swatches */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.6rem;
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1rem 0.45rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(12, 13, 15, 0.5);
+  color: var(--ink);
+  font: 600 0.78rem/1 var(--sans);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.swatch i {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.swatch:hover {
+  border-color: var(--brass);
+}
+
+.swatch.is-active {
+  border-color: var(--ember);
+}
+
+/* Size picker and add to bag */
+.buy {
+  margin-top: 1.8rem;
+}
+
+.buy__label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 0.7rem;
+}
+
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.45rem;
+  margin-bottom: 1.2rem;
+}
+
+.size {
+  min-height: 2.7rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 0.9rem/1 var(--sans);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.size:hover {
+  border-color: var(--brass);
+}
+
+.size.is-active {
+  border-color: var(--ember);
+  background: rgba(200, 242, 90, 0.12);
+}
+
+.buy__add {
+  width: 100%;
+}
+
+.overlay .swatch,
+.overlay .size {
+  pointer-events: auto;
+}
+
+/* Spin mode: the canvas takes the screen, the page hides behind it. */
+html.is-spinning body {
+  overflow: hidden;
+}
+
+html.is-spinning .overlay,
+html.is-spinning .nav,
+html.is-spinning .vignette {
+  visibility: hidden;
+}
+
+.spin-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+}
+
+.spin-hud button {
+  pointer-events: auto;
+}
+
+.spin-hud .walk-bar {
+  background: none;
+}
+
+.spin-hud__colours {
+  position: absolute;
+  left: 50%;
+  bottom: 1.6rem;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 2rem);
+}
+
+.spin-hud__colours .swatches {
+  justify-content: center;
+  margin: 0;
+}
+
+.product-loading {
+  position: fixed;
+  left: 50%;
+  bottom: 1.4rem;
+  z-index: 4;
+  transform: translateX(-50%);
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: rgba(12, 13, 15, 0.7);
+  font-size: 0.78rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  /* Cards sit at the bottom so the shoe stays visible above them. */
+  .chapter {
+    align-items: flex-end;
+    padding-bottom: 2rem;
+  }
+
+  .chapter--reserve {
+    padding-bottom: 6rem;
+  }
+
+  .panel:not(.panel--bare) {
+    background: rgba(12, 13, 15, 0.78);
+  }
+
+  .product-canvas {
+    background: radial-gradient(80% 50% at 50% 40%, #2a2e35 0%, #15171b 55%, #0c0d0f 100%);
+  }
+
+  .sizes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .swatch {
+    padding-right: 0.8rem;
+  }
+}
