@@ -179,7 +179,7 @@ export default function ProductScene({ rig, reducedMotion, colourway, spinning }
             <Lightformer form="rect" intensity={2.2} position={[0, 4, 0]} rotation-x={Math.PI / 2} scale={[6, 6, 1]} />
             <Lightformer form="rect" intensity={1.4} position={[-4, 1, 1]} rotation-y={Math.PI / 2} scale={[4, 2, 1]} />
             <Lightformer form="rect" intensity={1.1} position={[4, 1.5, -1]} rotation-y={-Math.PI / 2} scale={[4, 2, 1]} />
-            <Lightformer form="ring" intensity={0.8} color="#c8f25a" position={[0, 1, -4]} scale={2} />
+            <Lightformer form="ring" intensity={0.8} color="#d4af5a" position={[0, 1, -4]} scale={2} />
           </Environment>
           <Suspense fallback={null}>
             <Shoe colourway={colourway} reducedMotion={reducedMotion} />

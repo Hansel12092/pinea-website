@@ -11,7 +11,7 @@ export default function ProductApp() {
   const root = useRef<HTMLDivElement>(null)
   const reducedMotion = usePrefersReducedMotion()
   const rig = useScrollRig(root, reducedMotion)
-  const [colourway, setColourway] = useState<Colourway>('midnight')
+  const [colourway, setColourway] = useState<Colourway>('street')
   const [spinning, setSpinning] = useState(false)
 
   // Spin mode: lock the page scroll and let Escape close it.

@@ -1,25 +1,25 @@
 /* Product page: a cooler, sportier take on the shared styles in App.css. */
 
 :root {
-  --bg: #0c0d0f;
-  --ink: #eef1f4;
-  --muted: rgba(238, 241, 244, 0.66);
-  --faint: rgba(238, 241, 244, 0.42);
-  --line: rgba(238, 241, 244, 0.14);
-  --ember: #c8f25a;
-  --ember-hot: #d9ff7a;
-  --brass: #b9c6d2;
+  --bg: #0a0908;
+  --ink: #f4eee2;
+  --muted: rgba(244, 238, 226, 0.66);
+  --faint: rgba(244, 238, 226, 0.42);
+  --line: rgba(212, 175, 90, 0.22);
+  --ember: #d4af5a;
+  --ember-hot: #e8c878;
+  --brass: #c9a96a;
   --serif: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
 }
 
 ::selection {
-  color: #0c0d0f;
+  color: #0a0908;
 }
 
 /* A soft studio backdrop behind the transparent canvas. */
 .product-canvas {
   background:
-    radial-gradient(60% 55% at 62% 52%, #2a2e35 0%, #15171b 55%, #0c0d0f 100%);
+    radial-gradient(60% 55% at 62% 52%, #2b2418 0%, #141110 55%, #0a0908 100%);
 }
 
 .product-canvas.is-spinning {
@@ -27,7 +27,7 @@
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
-  background: radial-gradient(60% 60% at 50% 52%, #2a2e35 0%, #15171b 55%, #0c0d0f 100%);
+  background: radial-gradient(60% 60% at 50% 52%, #2b2418 0%, #141110 55%, #0a0908 100%);
 }
 
 .product-canvas.is-spinning:active {
@@ -59,14 +59,14 @@
 }
 
 .panel:not(.panel--bare) {
-  background: rgba(12, 13, 15, 0.58);
+  background: rgba(10, 9, 8, 0.58);
 }
 
 .btn--primary,
 .btn--primary.btn--small,
 .btn--primary:hover,
 .btn--primary.btn--small:hover {
-  color: #0c0d0f;
+  color: #0a0908;
 }
 
 .btn:disabled {
@@ -90,7 +90,7 @@
   padding: 0.45rem 1rem 0.45rem 0.45rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(12, 13, 15, 0.5);
+  background: rgba(10, 9, 8, 0.5);
   color: var(--ink);
   font: 600 0.78rem/1 var(--sans);
   letter-spacing: 0.06em;
@@ -151,7 +151,7 @@
 
 .size.is-active {
   border-color: var(--ember);
-  background: rgba(200, 242, 90, 0.12);
+  background: rgba(212, 175, 90, 0.14);
 }
 
 .buy__add {
@@ -211,7 +211,7 @@ html.is-spinning .vignette {
   transform: translateX(-50%);
   padding: 0.55rem 1rem;
   border-radius: 999px;
-  background: rgba(12, 13, 15, 0.7);
+  background: rgba(10, 9, 8, 0.7);
   font-size: 0.78rem;
   color: var(--muted);
   pointer-events: none;
@@ -229,11 +229,11 @@ html.is-spinning .vignette {
   }
 
   .panel:not(.panel--bare) {
-    background: rgba(12, 13, 15, 0.78);
+    background: rgba(10, 9, 8, 0.78);
   }
 
   .product-canvas {
-    background: radial-gradient(80% 50% at 50% 40%, #2a2e35 0%, #15171b 55%, #0c0d0f 100%);
+    background: radial-gradient(80% 50% at 50% 40%, #2b2418 0%, #141110 55%, #0a0908 100%);
   }
 
   .sizes {
