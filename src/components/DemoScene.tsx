@@ -7,27 +7,7 @@ import type { Rig } from '../rig'
 import type { Lead } from '../demo/leads'
 import type { Look, ShapeInfo } from '../demo/types'
 import { shapeInfo } from '../demo/info'
-import { Lamp } from '../demo/shapes/Lamp'
-import { Table } from '../demo/shapes/Table'
-import { Tote } from '../demo/shapes/Tote'
-import { Boot } from '../demo/shapes/Boot'
-import { Eyewear } from '../demo/shapes/Eyewear'
-
-function Product({ lead, look }: { lead: Lead; look: Look }) {
-  const props = { look, model: lead.model ?? '' }
-  switch (lead.shape) {
-    case 'lamp':
-      return <Lamp {...props} />
-    case 'table':
-      return <Table {...props} />
-    case 'tote':
-      return <Tote {...props} />
-    case 'boot':
-      return <Boot {...props} />
-    case 'eyewear':
-      return <Eyewear {...props} />
-  }
-}
+import { Product } from '../demo/Product'
 
 /**
  * One camera stop per `.chapter` in DemoOverlay. Distances and sideways
@@ -151,7 +131,7 @@ export default function DemoScene({ rig, reducedMotion, lead, look, spinning }: 
           <Lightformer form="ring" intensity={0.7} color="#e3cfd4" position={[0, 1, -4]} scale={2} />
         </Environment>
         <Sway reducedMotion={reducedMotion}>
-          <Product lead={lead} look={look} />
+          <Product shape={lead.shape} model={lead.model} look={look} />
         </Sway>
         {info.ground && (
           <ContactShadows

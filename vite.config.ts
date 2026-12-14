@@ -20,6 +20,7 @@ export default defineConfig({
         product: resolve(import.meta.dirname, 'product/index.html'),
         uppdoo: resolve(import.meta.dirname, 'uppdoo/index.html'),
         demo: resolve(import.meta.dirname, 'demo/index.html'),
+        studio: resolve(import.meta.dirname, 'studio/index.html'),
       },
     },
   },

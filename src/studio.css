@@ -1,0 +1,326 @@
+/* Studio: the business site. Builds on App.css, product.css and the
+   pink-white palette in uppdoo.css. */
+
+.studio-panel {
+  width: min(36rem, 100%);
+  padding: 1.9rem 2.1rem;
+}
+
+.studio-panel .heading {
+  font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+}
+
+.studio-panel .eyebrow {
+  margin-bottom: 0.9rem;
+}
+
+.studio-panel .actions {
+  margin-top: 1.3rem;
+}
+
+.studio-panel .body {
+  margin-bottom: 0;
+}
+
+.studio-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 1.1rem 0 1.2rem;
+}
+
+.studio-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(242, 236, 236, 0.03);
+  color: var(--ink);
+  font: 500 0.86rem/1.25 var(--sans, 'Manrope', sans-serif);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.studio-tile span {
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.studio-tile:hover {
+  border-color: var(--ember);
+}
+
+.studio-tile.is-active {
+  border-color: var(--ember);
+  background: rgba(227, 207, 212, 0.12);
+}
+
+.studio-name {
+  font: 700 1.3rem/1.2 var(--serif);
+  margin-bottom: 0.4rem;
+}
+
+.studio-option {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.8rem;
+}
+
+.studio-option__label {
+  font-size: 0.8rem;
+  color: var(--faint);
+}
+
+.studio-option__label b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Everything after the showroom sits on solid ground over the canvas. */
+.studio-solid {
+  position: relative;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+
+.studio-section {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 7rem 6vw 2rem;
+}
+
+.studio-narrow {
+  max-width: 38rem;
+}
+
+.studio-sites {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.4rem;
+  margin-top: 2.6rem;
+}
+
+.studio-site {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.studio-site img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 0.7rem;
+  transition:
+    transform 0.4s ease,
+    border-color 0.4s;
+}
+
+.studio-site:hover img {
+  transform: translateY(-4px);
+  border-color: var(--ember);
+}
+
+.studio-site__kind {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.studio-site__name {
+  font: 700 1.25rem/1.2 var(--serif);
+}
+
+.studio-site__body {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.studio-rows,
+.studio-steps {
+  list-style: none;
+  margin: 2.2rem 0 0;
+  padding: 0;
+}
+
+.studio-rows li {
+  display: grid;
+  grid-template-columns: 3.2rem auto 1fr;
+  gap: 0.8rem;
+  align-items: baseline;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 1.05rem;
+}
+
+.studio-rows li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.studio-rows__n {
+  font: 600 0.78rem/1 Menlo, Consolas, monospace;
+  color: var(--ember);
+}
+
+.studio-rows__body {
+  color: var(--muted);
+}
+
+.studio-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.4rem;
+}
+
+.studio-steps li {
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.studio-steps h3 {
+  font: 700 1.15rem/1.2 var(--serif);
+  margin: 0.8rem 0 0.5rem;
+}
+
+.studio-steps p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.studio-contact {
+  padding-top: 9rem;
+  padding-bottom: 6rem;
+  text-align: center;
+}
+
+.studio-contact .lede {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.studio-contact .actions {
+  justify-content: center;
+}
+
+.studio-email a {
+  display: inline-block;
+  margin-top: 1.6rem;
+  color: var(--ember);
+  font: 500 0.95rem/1 Menlo, Consolas, monospace;
+  text-decoration: none;
+}
+
+.studio-footer {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem 6vw 3rem;
+}
+
+@media (max-width: 900px) {
+  .studio-sites,
+  .studio-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .studio-picker {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .studio-rows li {
+    grid-template-columns: 2.4rem 1fr;
+  }
+
+  .studio-rows__body {
+    grid-column: 2;
+  }
+
+  .studio-section {
+    padding-top: 5rem;
+  }
+}
+
+.chapter--hero .stats {
+  margin-top: 2.4rem;
+}
+
+/* Phones: the product keeps the top half of the screen; a compact panel
+   with one swipeable row of products sits underneath. */
+@media (max-width: 767px) {
+  #showroom {
+    align-items: flex-end;
+    padding: 52svh 1rem 1rem;
+  }
+
+  #showroom::before {
+    background: linear-gradient(to top, rgba(10, 8, 6, 0.75), transparent 55%);
+  }
+
+  .studio-panel {
+    padding: 1.1rem 1.1rem 1.2rem;
+  }
+
+  .studio-panel .eyebrow,
+  .studio-panel .heading,
+  .studio-panel .fine,
+  .studio-tile span {
+    display: none;
+  }
+
+  .studio-picker {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    margin: 0 -1.1rem 0.9rem;
+    padding: 0 1.1rem 0.2rem;
+    scrollbar-width: none;
+  }
+
+  .studio-picker::-webkit-scrollbar {
+    display: none;
+  }
+
+  .studio-tile {
+    flex: 0 0 auto;
+    padding: 0.5rem 0.8rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    font-size: 0.8rem;
+  }
+
+  .studio-name {
+    font-size: 1.1rem;
+  }
+
+  .studio-panel .body {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .studio-panel .actions {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .studio-panel .actions .btn {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    font-size: 0.7rem;
+  }
+}

@@ -27,7 +27,7 @@ export const BOOT_OFFSET = -(BOOT.xHeel + BOOT.xToe) / 2
 
 export const EYEWEAR = { fw: 0.142, fh: 0.054, depth: 0.0085, temple: 0.15, lift: 0.031 }
 
-export function shapeInfo(lead: Lead, look: Look): ShapeInfo {
+export function shapeInfo(lead: Pick<Lead, 'shape' | 'model'>, look: Look): ShapeInfo {
   switch (lead.shape) {
     case 'lamp':
       if (lead.model === 'bennington')
