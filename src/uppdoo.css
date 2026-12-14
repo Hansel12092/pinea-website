@@ -78,3 +78,9 @@
     display: inline;
   }
 }
+
+/* Demo pages: stack a colour row and a finish row. */
+.choices {
+  display: grid;
+  gap: 0.6rem;
+}
