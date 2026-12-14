@@ -1,6 +1,10 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
-import { woodTextures } from '../texture'
+import { brushedTextures, frostTexture, woodTextures } from '../texture'
+
+const GRAIN = new THREE.Vector2(0.9, 0.9)
+const BRUSH = new THREE.Vector2(0.35, 0.35)
+const FROST = new THREE.Vector2(0.25, 0.25)
 import { col, num } from '../types'
 import type { Look, ShapeProps } from '../types'
 import { EDIE_H, LAMP } from '../info'
@@ -157,30 +161,42 @@ function Lathe({ profile, children }: { profile: Profile; children: React.ReactN
   return <mesh geometry={geometry}>{children}</mesh>
 }
 
-function Glow({ look }: { look: Look }) {
+function Glow({ look, frost }: { look: Look; frost: THREE.Texture }) {
+  const rough = num(look, 'glassRough', 0.35)
   return (
     <meshStandardMaterial
       color="#f6f0e6"
       emissive={col(look, 'glow', '#ffe9c8')}
       emissiveIntensity={1.15}
-      roughness={num(look, 'glassRough', 0.35)}
+      roughness={rough}
+      // Sandblasted glass shows a fine relief; glossy glass stays smooth.
+      normalMap={rough > 0.3 ? frost : null}
+      normalScale={FROST}
     />
   )
 }
 
-function Metal({ look }: { look: Look }) {
+function Metal({ look, brushed }: { look: Look; brushed: { normal: THREE.Texture; rough: THREE.Texture } }) {
   return (
     <meshStandardMaterial
       color={col(look, 'metal', '#b8934c')}
       metalness={num(look, 'metalness', 1)}
-      roughness={num(look, 'metalRough', 0.3)}
+      roughness={num(look, 'metalRough', 0.3) * 2}
+      roughnessMap={brushed.rough}
+      normalMap={brushed.normal}
+      normalScale={BRUSH}
     />
   )
 }
 
 export function Lamp({ look, model }: ShapeProps) {
   const wood = useMemo(() => woodTextures(21), [])
-  useEffect(() => () => Object.values(wood).forEach((t) => t.dispose()), [wood])
+  const brushed = useMemo(() => brushedTextures(23), [])
+  const frost = useMemo(() => frostTexture(25), [])
+  useEffect(
+    () => () => [...Object.values(wood), ...Object.values(brushed), frost].forEach((t) => t.dispose()),
+    [wood, brushed, frost],
+  )
   const profiles = useMemo(
     () => ({
       nottaWood: nottaWood(),
@@ -197,9 +213,10 @@ export function Lamp({ look, model }: ShapeProps) {
     <meshPhysicalMaterial
       color={col(look, 'wood', '#c9a175')}
       map={wood.map}
-      bumpMap={wood.bump}
-      bumpScale={0.6}
-      roughness={num(look, 'woodRough', 0.55)}
+      normalMap={wood.normal}
+      normalScale={GRAIN}
+      roughnessMap={wood.rough}
+      roughness={num(look, 'woodRough', 0.55) * 1.4}
       clearcoat={0.05}
       clearcoatRoughness={0.6}
     />
@@ -218,7 +235,7 @@ export function Lamp({ look, model }: ShapeProps) {
         <>
           <Lathe profile={profiles.nottaWood}>{woodMaterial}</Lathe>
           <Lathe profile={profiles.nottaGlow}>
-            <Glow look={look} />
+            <Glow look={look} frost={frost} />
           </Lathe>
         </>
       )}
@@ -227,7 +244,7 @@ export function Lamp({ look, model }: ShapeProps) {
         <>
           <Lathe profile={profiles.benWood}>{woodMaterial}</Lathe>
           <Lathe profile={profiles.benCap}>
-            <Metal look={look} />
+            <Metal look={look} brushed={brushed} />
           </Lathe>
           {SLOTS.map(([y, len, angle], i) => (
             <mesh
@@ -245,15 +262,17 @@ export function Lamp({ look, model }: ShapeProps) {
       {model === 'edie' && (
         <>
           <Lathe profile={profiles.edieCap}>
-            <Glow look={look} />
+            <Glow look={look} frost={frost} />
           </Lathe>
           <mesh position={[0, CAP_H + COLLAR / 2 - 0.001, 0]}>
             <cylinderGeometry args={[0.0145, 0.0145, COLLAR + 0.002, 32]} />
-            <Metal look={look} />
+            <Metal look={look} brushed={brushed} />
           </mesh>
           <Lathe profile={profiles.edieCup}>
             <meshPhysicalMaterial
               color="#0a0a0b"
+              normalMap={num(look, 'glassRough', 0.05) > 0.3 ? frost : null}
+              normalScale={FROST}
               roughness={num(look, 'glassRough', 0.05)}
               clearcoat={1}
               clearcoatRoughness={num(look, 'glassRough', 0.05)}

@@ -1,6 +1,8 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
-import { canvas, grain, mottle, rng, toTexture } from '../texture'
+import { canvas, grain, mottle, normalFromHeight, pebble, rng, roughFromHeight, toTexture } from '../texture'
+
+const RELIEF = new THREE.Vector2(0.7, 0.7)
 import { sweep } from '../geometry'
 import { col } from '../types'
 import type { Look, ShapeProps } from '../types'
@@ -191,6 +193,66 @@ function footTexture(look: Look) {
   return toTexture(c, true)
 }
 
+/**
+ * Relief for the shaft: fine grain, raised embroidery thread, sunken card-suit
+ * cut-outs and stitch lines. Same layout as shaftTexture.
+ */
+function shaftRelief() {
+  const S = 1024
+  const { c, ctx } = canvas(S, S)
+  pebble(ctx, S, S, rng(67), 3)
+  const edge = (x: number) => S * 0.27 + 26 * Math.cos((x / S) * Math.PI * 8)
+  ctx.save()
+  ctx.setLineDash([8, 6])
+  ctx.strokeStyle = 'rgb(20,20,20)'
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  for (let x = 0; x <= S; x += 8) ctx.lineTo(x, edge(x) - 8)
+  ctx.stroke()
+  // The collar overlay's edge: a small step down onto the shaft.
+  ctx.setLineDash([])
+  ctx.strokeStyle = 'rgb(30,30,30)'
+  ctx.lineWidth = 4
+  ctx.beginPath()
+  for (let x = 0; x <= S; x += 8) ctx.lineTo(x, edge(x))
+  ctx.stroke()
+  ctx.restore()
+  const suits = ['\u2660', '\u2665', '\u2666', '\u2663']
+  ctx.fillStyle = 'rgb(0,0,0)'
+  ctx.font = 'bold 46px serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  for (let i = 0; i < 16; i++) ctx.fillText(suits[i % 4], ((i + 0.5) / 16) * S, S * 0.13 + (i % 2) * 34)
+  for (const u of [0.25, 0.75]) {
+    embroidery(ctx, u * S, S * 0.32, S * 0.86, 'rgb(250,250,250)', 63)
+    ctx.fillStyle = 'rgb(20,20,20)'
+    ctx.fillRect(u * S - 2, 0, 4, S)
+  }
+  return c
+}
+
+function footRelief() {
+  const W = 1024
+  const H = 512
+  const { c, ctx } = canvas(W, H)
+  pebble(ctx, W, H, rng(68), 3)
+  const cx = 0.25 * W
+  const cy = 0.2 * H
+  ctx.strokeStyle = 'rgb(250,250,250)'
+  ctx.lineWidth = 3
+  for (const side of [1, -1]) {
+    ctx.beginPath()
+    ctx.moveTo(cx, cy + 40)
+    ctx.bezierCurveTo(cx + side * 60, cy + 30, cx + side * 50, cy - 30, cx + side * 15, cy - 40)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(cx, cy + 10)
+    ctx.quadraticCurveTo(cx + side * 30, cy - 10, cx + side * 8, cy - 25)
+    ctx.stroke()
+  }
+  return c
+}
+
 function heelGeometry() {
   const s = new THREE.Shape()
   s.moveTo(X_HEEL, HEEL)
@@ -247,6 +309,17 @@ export function Boot({ look }: ShapeProps) {
     [shaftColour, collarColour, stitchColour, footColour],
   )
   useEffect(() => () => Object.values(textures).forEach((t) => t.dispose()), [textures])
+  const relief = useMemo(() => {
+    const shaft = shaftRelief()
+    const foot = footRelief()
+    return {
+      shaft: toTexture(normalFromHeight(shaft, 4), false),
+      shaftRough: toTexture(roughFromHeight(shaft, 0.3, 0.55), false),
+      foot: toTexture(normalFromHeight(foot, 4), false),
+      footRough: toTexture(roughFromHeight(foot, 0.3, 0.55), false),
+    }
+  }, [])
+  useEffect(() => () => Object.values(relief).forEach((t) => t.dispose()), [relief])
 
   const LEATHER = { roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.35 } as const
   const sole = col(look, 'sole', '#c4935f')
@@ -256,13 +329,27 @@ export function Boot({ look }: ShapeProps) {
   return (
     <group position={[OFFSET, 0, 0]}>
       <mesh geometry={geometry.shaft}>
-        <meshPhysicalMaterial map={textures.shaft} {...LEATHER} />
+        <meshPhysicalMaterial
+          map={textures.shaft}
+          normalMap={relief.shaft}
+          normalScale={RELIEF}
+          {...LEATHER}
+          roughnessMap={relief.shaftRough}
+          roughness={1}
+        />
       </mesh>
       <mesh geometry={geometry.shaft}>
         <meshStandardMaterial color={lining} roughness={0.8} side={THREE.BackSide} />
       </mesh>
       <mesh geometry={geometry.foot}>
-        <meshPhysicalMaterial map={textures.foot} {...LEATHER} />
+        <meshPhysicalMaterial
+          map={textures.foot}
+          normalMap={relief.foot}
+          normalScale={RELIEF}
+          {...LEATHER}
+          roughnessMap={relief.footRough}
+          roughness={1}
+        />
       </mesh>
       <mesh geometry={geometry.heel}>
         <meshStandardMaterial color={sole} roughness={0.65} />

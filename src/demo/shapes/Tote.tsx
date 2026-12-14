@@ -1,6 +1,9 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
-import { canvas, grain, leatherTextures, mottle, rng, toTexture } from '../texture'
+import { canvas, grain, leatherTextures, mottle, normalFromHeight, pebble, rng, roughFromHeight, toTexture } from '../texture'
+
+const GRAIN = new THREE.Vector2(0.7, 0.7)
+const SMOOTH = new THREE.Vector2(0.25, 0.25)
 import { ribbon, softBox } from '../geometry'
 import { col } from '../types'
 import type { Look, ShapeProps } from '../types'
@@ -29,9 +32,7 @@ function frontTextures(look: Look) {
   map.ctx.fillRect(0, 0, Wd, Ht)
   mottle(map.ctx, Wd, Ht, rng(41), 0.05)
   grain(map.ctx, Wd, Ht, 8, rng(42))
-  bump.ctx.fillStyle = 'rgb(130,130,130)'
-  bump.ctx.fillRect(0, 0, Wd, Ht)
-  grain(bump.ctx, Wd, Ht, 26, rng(43))
+  pebble(bump.ctx, Wd, Ht, rng(43), 4)
 
   // The pocket: a band of natural leather around three sides and across the top.
   const x0 = Wd * 0.13
@@ -40,7 +41,8 @@ function frontTextures(look: Look) {
   const y1 = Ht * 0.97
   const band = 18
   map.ctx.fillStyle = trim
-  bump.ctx.fillStyle = 'rgb(190,190,190)'
+  // Veg-tan trim is smooth and sits proud of the pebbled body.
+  bump.ctx.fillStyle = 'rgb(205,205,205)'
   for (const ctx of [map.ctx, bump.ctx]) {
     ctx.fillRect(x0, y0, x1 - x0, band)
     ctx.fillRect(x0, y0, band, y1 - y0)
@@ -49,7 +51,7 @@ function frontTextures(look: Look) {
   grain(map.ctx, Wd, Ht, 6, rng(44))
   for (const [ctx, style] of [
     [map.ctx, 'rgba(120,80,40,0.8)'],
-    [bump.ctx, 'rgb(80,80,80)'],
+    [bump.ctx, 'rgb(40,40,40)'],
   ] as const) {
     ctx.save()
     ctx.setLineDash([7, 6])
@@ -63,7 +65,11 @@ function frontTextures(look: Look) {
     ctx.stroke()
     ctx.restore()
   }
-  return { map: toTexture(map.c, true), bump: toTexture(bump.c, false) }
+  return {
+    map: toTexture(map.c, true),
+    normal: toTexture(normalFromHeight(bump.c, 5), false),
+    rough: toTexture(roughFromHeight(bump.c, 0.38, 0.65), false),
+  }
 }
 
 function topTexture(look: Look) {
@@ -121,7 +127,7 @@ export function Tote({ look }: ShapeProps) {
     [],
   )
   const leather = useMemo(() => leatherTextures(47), [])
-  const trimLeather = useMemo(() => leatherTextures(49, 256), [])
+  const trimLeather = useMemo(() => leatherTextures(49, 512, 1, 4), [])
   const bodyColour = col(look, 'body', '#1b1a1a')
   const trimColour = col(look, 'trim', '#e6c7a1')
   const front = useMemo(() => frontTextures({ body: bodyColour, trim: trimColour }), [bodyColour, trimColour])
@@ -143,7 +149,14 @@ export function Tote({ look }: ShapeProps) {
 
   const LEATHER = { roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.5 } as const
   const trimMaterial = (
-    <meshPhysicalMaterial color={trimColour} map={trimLeather.map} bumpMap={trimLeather.bump} bumpScale={0.6} roughness={0.6} />
+    <meshPhysicalMaterial
+      color={trimColour}
+      map={trimLeather.map}
+      normalMap={trimLeather.normal}
+      normalScale={SMOOTH}
+      roughnessMap={trimLeather.rough}
+      roughness={1}
+    />
   )
 
   return (
@@ -155,14 +168,26 @@ export function Tote({ look }: ShapeProps) {
             attach={`material-${i}`}
             color={bodyColour}
             map={leather.map}
-            bumpMap={leather.bump}
-            bumpScale={0.8}
+            normalMap={leather.normal}
+            normalScale={GRAIN}
             {...LEATHER}
+            roughnessMap={leather.rough}
+            roughness={1}
           />
         ))}
-        <meshPhysicalMaterial attach="material-2" map={top} {...LEATHER} />
-        <meshPhysicalMaterial attach="material-4" map={front.map} bumpMap={front.bump} bumpScale={0.8} {...LEATHER} />
-        <meshPhysicalMaterial attach="material-5" map={front.map} bumpMap={front.bump} bumpScale={0.8} {...LEATHER} />
+        <meshPhysicalMaterial attach="material-2" map={top} normalMap={leather.normal} normalScale={GRAIN} {...LEATHER} />
+        {[4, 5].map((i) => (
+          <meshPhysicalMaterial
+            key={i}
+            attach={`material-${i}`}
+            map={front.map}
+            normalMap={front.normal}
+            normalScale={GRAIN}
+            {...LEATHER}
+            roughnessMap={front.rough}
+            roughness={1}
+          />
+        ))}
       </mesh>
       {straps.map((g, i) => (
         <mesh key={i} geometry={g}>

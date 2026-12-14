@@ -48,8 +48,9 @@ const UP = new THREE.Vector3(0, 1, 0)
 
 const BRASS = { color: '#b48c4a', metalness: 1, roughness: 0.32 } as const
 const LEATHER = { roughness: 0.48, clearcoat: 0.3, clearcoatRoughness: 0.45 } as const
+const GRAIN = new THREE.Vector2(0.28, 0.28)
 
-function Hardware({ colour, map }: { colour: string; map: THREE.Texture }) {
+function Hardware({ colour, map, normal }: { colour: string; map: THREE.Texture; normal: THREE.Texture }) {
   return (
     <>
       {/* The main zip along the top, its slider and leather pull at the right. */}
@@ -63,7 +64,7 @@ function Hardware({ colour, map }: { colour: string; map: THREE.Texture }) {
       </mesh>
       <mesh position={[W / 2 - 0.006, H + 0.008, 0]} rotation={[0, 0, 0.5]}>
         <boxGeometry args={[0.026, 0.0034, 0.0075]} />
-        <meshPhysicalMaterial color={colour} map={map} {...LEATHER} />
+        <meshPhysicalMaterial color={colour} map={map} normalMap={normal} normalScale={GRAIN} {...LEATHER} />
       </mesh>
       <mesh position={[W / 2 + 0.0055, H + 0.0145, 0]} rotation={[0, 0, 0.5]}>
         <boxGeometry args={[0.005, 0.005, 0.0085]} />
@@ -78,7 +79,7 @@ function Hardware({ colour, map }: { colour: string; map: THREE.Texture }) {
         <group key={s}>
           <mesh position={[s * (W / 2 - 0.001), RING_Y + 0.006, 0]}>
             <boxGeometry args={[0.012, 0.016, 0.009]} />
-            <meshPhysicalMaterial color={colour} map={map} {...LEATHER} />
+            <meshPhysicalMaterial color={colour} map={map} normalMap={normal} normalScale={GRAIN} {...LEATHER} />
           </mesh>
           <mesh position={[s * RING_X, RING_Y, 0]}>
             <torusGeometry args={[0.0062, 0.0013, 10, 28]} />
@@ -116,7 +117,7 @@ function BackZip() {
   )
 }
 
-function Strap({ colour, map }: { colour: string; map: THREE.Texture }) {
+function Strap({ colour, map, normal }: { colour: string; map: THREE.Texture; normal: THREE.Texture }) {
   const { geometry, buckle } = useMemo(() => {
     const curve = makeStrapCurve()
     const p = curve.getPointAt(0.56)
@@ -127,7 +128,7 @@ function Strap({ colour, map }: { colour: string; map: THREE.Texture }) {
   return (
     <>
       <mesh geometry={geometry}>
-        <meshPhysicalMaterial color={colour} map={map} {...LEATHER} />
+        <meshPhysicalMaterial color={colour} map={map} normalMap={normal} normalScale={GRAIN} {...LEATHER} />
       </mesh>
       <group position={[buckle.pos.x, 0.003, buckle.pos.z]} rotation={[0, buckle.yaw, 0]}>
         {/* A rectangular brass buckle lying flat on the strap. */}
@@ -162,19 +163,18 @@ function Clutch({ leather, carry, reducedMotion }: { leather: LeatherId; carry: 
     group.current.rotation.y = Math.sin(clock.elapsedTime * 0.35) * 0.1
   })
 
-  const bump = 0.9
   return (
     <group ref={group}>
       <mesh geometry={geometry}>
-        <meshPhysicalMaterial attach="material-0" color={colour} map={t.plain} bumpMap={t.plainBump} bumpScale={bump} {...LEATHER} />
-        <meshPhysicalMaterial attach="material-1" color={colour} map={t.plain} bumpMap={t.plainBump} bumpScale={bump} {...LEATHER} />
-        <meshPhysicalMaterial attach="material-2" color={colour} map={t.top} bumpMap={t.plainBump} bumpScale={bump} {...LEATHER} />
-        <meshPhysicalMaterial attach="material-3" color={colour} map={t.plain} bumpMap={t.plainBump} bumpScale={bump} {...LEATHER} />
-        <meshPhysicalMaterial attach="material-4" color={colour} map={t.front} bumpMap={t.frontBump} bumpScale={bump} {...LEATHER} />
-        <meshPhysicalMaterial attach="material-5" color={colour} map={t.back} bumpMap={t.backBump} bumpScale={bump} {...LEATHER} />
+        <meshPhysicalMaterial attach="material-0" color={colour} map={t.plain} normalMap={t.plainNormal} normalScale={GRAIN} {...LEATHER} roughnessMap={t.plainRough} roughness={1} />
+        <meshPhysicalMaterial attach="material-1" color={colour} map={t.plain} normalMap={t.plainNormal} normalScale={GRAIN} {...LEATHER} roughnessMap={t.plainRough} roughness={1} />
+        <meshPhysicalMaterial attach="material-2" color={colour} map={t.top} normalMap={t.plainNormal} normalScale={GRAIN} {...LEATHER} roughnessMap={t.plainRough} roughness={1} />
+        <meshPhysicalMaterial attach="material-3" color={colour} map={t.plain} normalMap={t.plainNormal} normalScale={GRAIN} {...LEATHER} roughnessMap={t.plainRough} roughness={1} />
+        <meshPhysicalMaterial attach="material-4" color={colour} map={t.front} normalMap={t.frontNormal} normalScale={GRAIN} {...LEATHER} roughnessMap={t.frontRough} roughness={1} />
+        <meshPhysicalMaterial attach="material-5" color={colour} map={t.back} normalMap={t.backNormal} normalScale={GRAIN} {...LEATHER} roughnessMap={t.backRough} roughness={1} />
       </mesh>
-      <Hardware colour={colour} map={t.plain} />
-      {carry === 'crossbody' && <Strap colour={colour} map={t.plain} />}
+      <Hardware colour={colour} map={t.plain} normal={t.plainNormal} />
+      {carry === 'crossbody' && <Strap colour={colour} map={t.plain} normal={t.plainNormal} />}
     </group>
   )
 }

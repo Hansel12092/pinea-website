@@ -2,6 +2,9 @@ import { useEffect, useMemo } from 'react'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import { woodTextures } from '../texture'
+import type { Surface } from '../texture'
+
+const GRAIN = new THREE.Vector2(0.8, 0.8)
 import { col } from '../types'
 import type { ShapeProps } from '../types'
 import { TABLE, tableLength } from '../info'
@@ -31,20 +34,21 @@ function legProfile() {
 
 export function Table({ look }: ShapeProps) {
   const L = tableLength(look)
-  const top = useMemo(() => woodTextures(31, true), [])
+  const top = useMemo(() => woodTextures(31, true, 2), [])
   const leg = useMemo(() => woodTextures(37), [])
   const legGeometry = useMemo(() => new THREE.LatheGeometry(legProfile(), 48), [])
   useEffect(() => () => [...Object.values(top), ...Object.values(leg)].forEach((t) => t.dispose()), [top, leg])
   useEffect(() => () => legGeometry.dispose(), [legGeometry])
 
   const colour = col(look, 'wood', '#b8946c')
-  const material = (map: THREE.Texture, bump: THREE.Texture) => (
+  const material = (s: Surface) => (
     <meshPhysicalMaterial
       color={colour}
-      map={map}
-      bumpMap={bump}
-      bumpScale={0.5}
-      roughness={0.55}
+      map={s.map}
+      normalMap={s.normal}
+      normalScale={GRAIN}
+      roughnessMap={s.rough}
+      roughness={1}
       clearcoat={0.1}
       clearcoatRoughness={0.5}
     />
@@ -60,24 +64,24 @@ export function Table({ look }: ShapeProps) {
   return (
     <group>
       <RoundedBox args={[L, TOP, WIDTH]} radius={0.008} smoothness={3} position={[0, HEIGHT - TOP / 2, 0]}>
-        {material(top.map, top.bump)}
+        {material(top)}
       </RoundedBox>
       {/* The apron under the top, set in from the edge. */}
       {[1, -1].map((s) => (
         <mesh key={`l${s}`} position={[0, HEIGHT - TOP - apron / 2, s * (WIDTH / 2 - INSET)]}>
           <boxGeometry args={[L - 2 * INSET, apron, 0.022]} />
-          {material(top.map, top.bump)}
+          {material(top)}
         </mesh>
       ))}
       {[1, -1].map((s) => (
         <mesh key={`w${s}`} position={[s * (L / 2 - INSET), HEIGHT - TOP - apron / 2, 0]}>
           <boxGeometry args={[0.022, apron, WIDTH - 2 * INSET]} />
-          {material(top.map, top.bump)}
+          {material(top)}
         </mesh>
       ))}
       {legs.map(([x, z], i) => (
         <mesh key={i} geometry={legGeometry} position={[x, 0, z]}>
-          {material(leg.map, leg.bump)}
+          {material(leg)}
         </mesh>
       ))}
     </group>

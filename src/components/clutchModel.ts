@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { normalFromHeight, pebble, roughFromHeight } from '../demo/texture'
 
 /**
  * A procedural model of Uppdoo's Origami Clutch, built from the published
@@ -146,11 +147,14 @@ function stitches(ctx: CanvasRenderingContext2D, poly: Pt[], d: number, style: s
 
 export type BagTextures = {
   front: THREE.CanvasTexture
-  frontBump: THREE.CanvasTexture
+  frontNormal: THREE.CanvasTexture
+  frontRough: THREE.CanvasTexture
   back: THREE.CanvasTexture
-  backBump: THREE.CanvasTexture
+  backNormal: THREE.CanvasTexture
+  backRough: THREE.CanvasTexture
   plain: THREE.CanvasTexture
-  plainBump: THREE.CanvasTexture
+  plainNormal: THREE.CanvasTexture
+  plainRough: THREE.CanvasTexture
   top: THREE.CanvasTexture
 }
 
@@ -213,7 +217,7 @@ export function makeTextures(): BagTextures {
   }
 
   const frontBump = canvas(FW, FH)
-  paintLeather(frontBump.ctx, FW, FH, 150, rng(11), 26)
+  pebble(frontBump.ctx, FW, FH, rng(11), 5)
   frontBump.ctx.filter = 'blur(1.5px)'
   for (const p of pieces) {
     frontBump.ctx.strokeStyle = 'rgb(20,20,20)'
@@ -228,7 +232,7 @@ export function makeTextures(): BagTextures {
   const back = canvas(FW, FH)
   paintLeather(back.ctx, FW, FH, 200, rng(3), 12)
   const backBump = canvas(FW, FH)
-  paintLeather(backBump.ctx, FW, FH, 150, rng(5), 26)
+  pebble(backBump.ctx, FW, FH, rng(5), 5)
   for (const p of seamsBack) {
     back.ctx.strokeStyle = 'rgb(105,105,105)'
     back.ctx.lineWidth = 2.5
@@ -263,7 +267,7 @@ export function makeTextures(): BagTextures {
   const plain = canvas(512, 512)
   paintLeather(plain.ctx, 512, 512, 200, rng(9), 12)
   const plainBump = canvas(512, 512)
-  paintLeather(plainBump.ctx, 512, 512, 150, rng(13), 26)
+  pebble(plainBump.ctx, 512, 512, rng(13), 4)
   const top = canvas(512, 512)
   paintLeather(top.ctx, 512, 512, 200, rng(17), 12)
   top.ctx.fillStyle = 'rgb(35,35,35)'
@@ -271,11 +275,14 @@ export function makeTextures(): BagTextures {
 
   return {
     front: tex(front.c, true),
-    frontBump: tex(frontBump.c, false),
+    frontNormal: tex(normalFromHeight(frontBump.c, 5), false),
+    frontRough: tex(roughFromHeight(frontBump.c, 0.36, 0.62), false),
     back: tex(back.c, true),
-    backBump: tex(backBump.c, false),
+    backNormal: tex(normalFromHeight(backBump.c, 5), false),
+    backRough: tex(roughFromHeight(backBump.c, 0.36, 0.62), false),
     plain: repeat(tex(plain.c, true)),
-    plainBump: tex(plainBump.c, false),
+    plainNormal: repeat(tex(normalFromHeight(plainBump.c, 5), false)),
+    plainRough: repeat(tex(roughFromHeight(plainBump.c, 0.36, 0.62), false)),
     top: tex(top.c, true),
   }
 }

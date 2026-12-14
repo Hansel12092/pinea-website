@@ -19,6 +19,9 @@
 - **Asset Cleanup:** Dispose of custom geometries, materials, and textures on component unmount. Wrap external `.glb` loaders in `<Suspense fallback={null}>`.
 - **Lighting:** Prefer `<Environment>` presets and simple directional/ambient lights over real-time shadow maps unless explicitly requested.
 
+## Spinnable Product Demos
+- **Surface Texture:** Every product shoppers can spin needs visible material texture up close: leather pebble grain, wood grain and pores, brushed or turned metal, stitching and seams in the normal map. Use the helpers in `src/demo/texture.ts`, and check the close-up camera stop before shipping. Flat, smooth colour is not finished.
+
 ## Scroll & UI Overlay Rules
 - **Pointer Events:** Set `pointer-events: none` on full-screen overlay containers so users can interact with the 3D scene if enabled, and set `pointer-events: auto` only on buttons, links, and interactive inputs.
 - **GSAP Cleanup:** Always register `ScrollTrigger` inside `useEffect` and wrap animations in `gsap.context()` with `ctx.revert()` on cleanup.
