@@ -3,6 +3,7 @@ import { Lamp } from './shapes/Lamp'
 import { Table } from './shapes/Table'
 import { Tote } from './shapes/Tote'
 import { Boot } from './shapes/Boot'
+import { BootScan } from './shapes/BootScan'
 import { Eyewear } from './shapes/Eyewear'
 
 /** The procedural product for a shape kind, in the given look. */
@@ -16,7 +17,7 @@ export function Product({ shape, model, look }: { shape: ShapeKind; model?: stri
     case 'tote':
       return <Tote {...props} />
     case 'boot':
-      return <Boot {...props} />
+      return model === 'gambler-scan' ? <BootScan /> : <Boot {...props} />
     case 'eyewear':
       return <Eyewear {...props} />
   }

@@ -68,8 +68,8 @@ export const ITEMS: Item[] = [
     id: 'western-boot',
     name: 'Western boot',
     category: 'Footwear',
-    blurb: 'A scalloped collar, card-suit cut-outs and embroidery up the shaft.',
-    closeUp: 'Raised embroidery thread and pressed seams in grained leather.',
+    blurb: 'Built from public product photos: the real embroidery, card-suit inlays and stitching. A concept study, not a client project.',
+    closeUp: 'The stitching and the distressed grey collar, straight from the photos.',
     ...from('alberta-boot-gambler'),
   },
   {

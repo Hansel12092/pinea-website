@@ -255,17 +255,12 @@ export const LEADS: Lead[] = [
     platform: 'Shopify',
     url: 'https://www.albertaboot.ca/products/the-gambler',
     shape: 'boot',
+    model: 'gambler-scan',
     colours: {
       label: 'Colour',
-      heading: 'Chocolate or Black Grey.',
-      body: 'Both colourways from one 3D model, stitching and collar included. Tap one and the boot changes in front of you.',
+      heading: 'Black Grey, from the real thing.',
+      body: 'Built from your own product photos, so the embroidery, the card suits and the stitching are the real ones. Turn it, zoom right in.',
       options: [
-        {
-          id: 'chocolate',
-          name: 'Chocolate',
-          swatch: '#3b2a22',
-          look: { shaft: '#3b2a22', foot: '#3b2a22', collar: '#9a6636', stitch: '#d9b88a', sole: '#c4935f', lining: '#a9784a' },
-        },
         {
           id: 'black-grey',
           name: 'Black Grey',

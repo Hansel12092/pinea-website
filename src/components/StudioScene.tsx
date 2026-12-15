@@ -66,12 +66,23 @@ function CameraRig({ info, closeUp, reducedMotion, spinning }: { info: ShapeInfo
   return null
 }
 
-/** A slow turntable, so every product shows all its sides without a click. */
-function Turntable({ reducedMotion, paused, children }: { reducedMotion: boolean; paused: boolean; children: React.ReactNode }) {
+/**
+ * A slow turntable, so every product shows all its sides without a click.
+ * `home` eases it back to its rest angle (the nearest full turn), which is
+ * the angle the close-up framing is aimed at.
+ */
+function Turntable({ reducedMotion, paused, home, children }: { reducedMotion: boolean; paused: boolean; home: boolean; children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null)
   useFrame((_, delta) => {
-    if (!ref.current || reducedMotion || paused) return
-    ref.current.rotation.y += delta * 0.25
+    const g = ref.current
+    if (!g) return
+    if (home) {
+      const rest = Math.round(g.rotation.y / (Math.PI * 2)) * Math.PI * 2
+      g.rotation.y = reducedMotion ? rest : THREE.MathUtils.lerp(g.rotation.y, rest, 1 - Math.exp(-delta * 3.5))
+      return
+    }
+    if (reducedMotion || paused) return
+    g.rotation.y += delta * 0.25
   })
   return <group ref={ref}>{children}</group>
 }
@@ -109,7 +120,7 @@ export default function StudioScene({ item, look, closeUp, reducedMotion, spinni
           <Lightformer form="ring" intensity={0.7} color="#d4af5a" position={[0, 1, -4]} scale={2} />
         </Environment>
         {/* Keyed by item so each product starts facing the same way. */}
-        <Turntable key={item.id} reducedMotion={reducedMotion} paused={closeUp || spinning}>
+        <Turntable key={item.id} reducedMotion={reducedMotion} paused={closeUp || spinning} home={closeUp && !spinning}>
           <Product shape={item.shape} model={item.model} look={look} />
         </Turntable>
         {info.ground && (
